@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>十二支と相場格言｜日米株式市場の実績</title>
+<style>
+:root{--ink:#1a2c3a;--muted:#617383;--line:#dce5eb;--bg:#edf2f5;--paper:#fff;--blue:#16698b;--green:#147b68;--red:#b84d4b;--gold:#b47715;--goldbg:#fff5dd;--accent:#16698b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid #e2a631;outline-offset:2px}
+header{background:#17384b;color:white;border-bottom:4px solid #d8a43c}
+.header-inner{max-width:1440px;padding:27px 36px 24px;margin:auto}
+h1{font-size:clamp(24px,3vw,36px);letter-spacing:.02em;margin:0;font-weight:700}
+header p{margin:4px 0 0;color:#c8dbe6;font-size:14px}
+main{max-width:1440px;margin:auto;padding:22px 30px 32px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.group-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;display:block}
+.segment{display:inline-flex;gap:3px;border:1px solid #d1dfe7;padding:3px;background:#f1f5f7;border-radius:9px}
+.segment button{padding:8px 15px;border:0;border-radius:6px;background:transparent;font-weight:650;color:#4e6574;white-space:nowrap}
+.segment button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:0 2px 4px #172c3920}
+.controls select{border:1px solid #ccdae2;border-radius:7px;background:#fff;padding:8px 10px;min-width:95px}
+.range{display:flex;gap:9px;align-items:center}
+.reset{background:none;color:var(--blue);border:none;padding:8px;text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.metric{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 18px;min-width:0}
+.metric.highlight{background:#fffbf1;border-color:#e6cc94}
+.metric .label{font-weight:600;font-size:12px;color:var(--muted)}
+.metric b{display:block;font-size:clamp(20px,2.3vw,30px);line-height:1.27;letter-spacing:-.025em;margin:3px 0}
+.metric small{font-size:12px;color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}.flat{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 16px;box-shadow:0 3px 10px #1a2c3a06;overflow:hidden}
+.chart-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 9px}
+h2{font-size:19px;margin:0 0 3px;line-height:1.3}
+.sub{font-size:12px;color:var(--muted);margin:3px 0}
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:3px 20px 8px;font-size:12px;color:var(--muted)}
+.legend .key{display:inline-flex;align-items:center;gap:6px}
+.swatch{display:inline-block;width:15px;height:8px;border-radius:2px}
+.swatch.line{height:3px}
+.plot-wrap{overflow-x:auto;overflow-y:hidden;position:relative;padding:0 10px 3px}
+.chart-svg{display:block;width:100%;height:auto;min-width:850px}
+.chart-svg.annual{width:auto;max-width:none;min-width:100%}
+.chart-svg text{font-family:inherit;fill:#435968;pointer-events:none}
+.chart-svg .axis{font-size:12px}
+.chart-svg .zodiac{font-size:20px;font-weight:750;fill:#21394b}
+.chart-svg .saying{font-size:12px;font-weight:600}
+.chart-svg .val{font-size:14px;font-weight:700}
+.chart-svg .gold{fill:#9e6812}
+.chart-svg .up{fill:var(--green)}.chart-svg .down{fill:var(--red)}
+.chart-svg .hit{cursor:pointer;fill:transparent;stroke:transparent}
+.chart-svg .hit:hover,.chart-svg .hit:focus{fill:#16698b0c;stroke:#16698b55;stroke-width:1}
+.chart-svg .point{cursor:pointer}
+.chart-svg .point:hover,.chart-svg .point:focus{stroke:#17384b;stroke-width:3}
+.chart-foot{border-top:1px solid #e7eef2;padding:10px 20px;color:var(--muted);font-size:12px}
+.detail{margin:0 20px 16px;padding:14px 16px;background:#f5f8fa;border:1px solid #dfe9ee;border-radius:9px;min-height:94px}
+.detail h3{font-size:16px;margin:0 0 6px}
+.detail .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.detail .event{font-size:13px}
+.event small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.year-list{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.year-chip{border:1px solid #d3e0e7;background:white;border-radius:5px;padding:5px 8px;font-size:12px}
+.year-chip:hover{background:#e6f2f5}
+.year-chip.article{border-color:#d8ad50;background:#fff9ed}
+.table-head{padding:17px 20px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow:auto;padding:0 12px 13px}
+table{width:100%;border-collapse:separate;border-spacing:3px;min-width:980px;font-size:12px;table-layout:fixed}
+th,td{text-align:center;padding:0}
+thead th{background:#eef3f6;border-radius:5px;vertical-align:top;padding:8px 3px;line-height:1.4}
+thead th:first-child{width:82px}
+th .z{font-size:17px;font-weight:750;display:block}
+th .proverb{font-size:11px;display:block;white-space:nowrap}
+th.goldcol{background:var(--goldbg);color:#93600b}
+th.rowyear{font-size:11px;color:var(--muted);font-weight:600}
+.cell{width:100%;border:1px solid transparent;border-radius:5px;background:#f2f7f7;padding:5px 2px;display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center}
+.cell.negative{background:#fcf0ef}.cell.zero{background:#f0f3f5}.cell.article{box-shadow:inset 0 0 0 1.5px #c89b36;background:#fff7e7}
+.cell:hover,.cell:focus{border-color:#234e66}
+.cell span{font-size:10px;color:#607586;white-space:nowrap}
+.cell b{font-size:13px;line-height:1.4}
+td.empty{background:#f7f9fa;border-radius:5px;color:#b5c2cc}
+tbody tr.summary th,tbody tr.summary td{padding:8px 2px;font-weight:700;background:#e9f0f4;border-radius:5px}
+tbody tr.summary .goldcol{background:var(--goldbg)}
+tbody tr.wins td,tbody tr.wins th{padding:5px;color:#607586;font-size:11px}
+.note{background:#fcfdfe;border-top:1px solid var(--line);padding:11px 20px;font-size:12px;color:var(--muted)}
+.source{padding:18px 20px;font-size:12px;line-height:1.7;color:var(--muted)}
+.source h2{font-size:15px;color:var(--ink)}
+.source ul{padding-left:18px;margin:8px 0}
+a{color:#136486;text-underline-offset:2px}
+.tooltip{position:fixed;z-index:100;pointer-events:none;max-width:min(355px,calc(100vw - 20px));padding:12px 14px;background:#183344;color:#fff;border:1px solid #335466;box-shadow:0 5px 24px #10232d35;border-radius:9px;font-size:12px;line-height:1.55;display:none;max-height:calc(100vh - 20px);overflow:hidden}
+.tooltip.show{display:block}
+.tooltip .tt-head{font-size:15px;font-weight:800;color:#fff;margin-bottom:3px}
+.tooltip .tt-muted{color:#c7dce6;font-size:11px}
+.tooltip .tt-value{font-size:22px;font-weight:750;color:#fff;line-height:1.3}
+.tooltip .tt-rows{margin-top:6px;border-top:1px solid #ffffff30;padding-top:5px}
+.tooltip .tt-row{display:grid;grid-template-columns:50px 55px 1fr;gap:5px;align-items:baseline;margin:2px 0}
+.tooltip .tt-event{color:#e4eaf0;font-size:11px}
+.tooltip .flag{color:#f7d28b}
+.tooltip .tt-text{margin-top:7px}
+.controls #focusZ{min-width:154px;border-color:#d5b66f;background:#fffaf0;font-weight:650}
+.metric .market-line{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap;margin:4px 0}
+.metric .market-line .market-tag{font-size:11px;font-weight:700;min-width:62px}
+.metric .market-line b{font-size:clamp(18px,2vw,25px);margin:0}
+.metric .market-line small{display:block;flex-basis:100%;line-height:1.3}
+.market-tag{font-weight:700}
+.market-0{color:#16698b}.market-1{color:#7355a1}
+.detail .focus-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.detail .detail-grid{row-gap:12px}
+.detail .focus-head button{background:#fff;border:1px solid #d1dfe7;border-radius:5px;color:#136486;padding:5px 9px;font-size:12px}
+.detail .return-pair{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.detail .return-pair strong{font-size:15px}
+.event-item{border-top:1px solid #dbe5eb;padding-top:7px}
+.event-item .sub{font-weight:650}
+.year-chip .chip-pair{display:block;font-size:11px;white-space:nowrap}
+.year-chip .chip-pair b{font-size:12px}
+.cell.focus-z:not(.article){border-color:#e1c789}
+td.focus-z{background:#fffbef;border-radius:5px}
+tbody tr.wins .goldcol{background:var(--goldbg)}
+.cell .cell-market{display:flex;justify-content:space-between;gap:3px;align-items:baseline;width:100%;padding:0 3px}
+.cell .cell-market .market-tag{font-size:10px}
+.cell .cell-market .market-0{color:#16698b}.cell .cell-market .market-1{color:#7355a1}
+.cell .cell-market b{font-size:12px}
+.summary .dual-num,.wins .dual-num{display:block;white-space:nowrap;font-size:11px;line-height:1.5}
+.tooltip .tt-row.dual{grid-template-columns:42px 52px 52px 1fr;gap:5px}
+.tooltip .tt-heading{color:#c7dce6;font-size:10px}
+.tooltip .tt-mkt{font-weight:700;color:#d7e5ec;font-size:11px}
+.tooltip .tt-market-value{font-size:18px;font-weight:750;color:#fff}
+.tooltip{max-width:min(430px,calc(100vw - 20px))}
+.chart-svg text.m0{fill:#16698b}.chart-svg text.m1{fill:#7355a1}
+
+@media(max-width:780px){.header-inner{padding:18px 16px}main{padding:12px 10px 24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:11px}.controls{padding:12px;gap:12px}.chart-top{padding:14px 12px 8px}.segment button{padding:7px 10px;font-size:12px}.chart-top .segment{max-width:100%;overflow:auto}.detail{margin:0 12px 12px;padding:12px}.detail .detail-grid{grid-template-columns:1fr}.table-head{padding:14px 12px 9px}.source,.chart-foot,.note{padding:11px 12px}.legend{margin-left:12px}.chart-svg{min-width:840px}}
+@media print{body{background:#fff}header{background:#fff;color:#172f40;border-bottom:2px solid #b47715}header p{color:#536776}main{padding:0;max-width:none}.controls,.tooltip,.reset{display:none!important}.chart-top .segment{display:none}.card,.metric{break-inside:avoid;box-shadow:none}.plot-wrap,.table-wrap{overflow:visible}.chart-svg{min-width:0;max-width:100%}table{min-width:0}a{color:inherit}.cell,.metric,.goldcol,.chart-svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><h1>十二支と相場格言</h1><p>日米株式市場の年間騰落率から、兜町の相場格言を検証する</p></div></header>
+<main>
+<section class="controls" aria-label="表示設定">
+<div><span class="group-label">株価指数</span><div class="segment" id="markets"><button data-market="0" aria-pressed="true">日経平均</button><button data-market="1" aria-pressed="false">米国 S&amp;P 500</button><button data-market="2" aria-pressed="false">日米同時表示</button></div></div>
+<div><label class="group-label" for="focusZ">注目する十二支</label><select id="focusZ" aria-label="注目する十二支"></select></div>
+<div><label class="group-label" for="start">集計期間（確定した暦年）</label><div class="range"><select id="start" aria-label="開始年"></select><span>〜</span><select id="end" aria-label="終了年"></select><button class="reset" id="reset">全期間</button></div></div>
+</section>
+<div class="stats" id="stats" aria-live="polite"></div>
+<section class="card">
+<div class="chart-top"><div><h2 id="chartTitle">十二支の平均騰落率による12年株価モデル</h2><p class="sub" id="chartSub"></p></div>
+<div class="segment" id="modes" aria-label="チャート形式"><button data-mode="model" aria-pressed="true">12年モデル</button><button data-mode="mean" aria-pressed="false">平均騰落率</button><button data-mode="annual" aria-pressed="false">各年の実績</button><button data-mode="focused" aria-pressed="false">選択干支の実績</button></div></div>
+<div class="legend" id="legend"></div>
+<div class="plot-wrap" id="plotWrap"><svg id="chart" class="chart-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="干支別株価チャート"></svg></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+<div class="chart-foot" id="chartFoot"></div>
+</section>
+<section class="card">
+<div class="table-head"><div><h2>十二支別の年間騰落率</h2><p class="sub">12年周期ごとの実際の成績。セルにマウスを重ねるか、タップすると当時の出来事を確認できます。</p></div><div class="legend" id="tableLegend" style="margin:0"><span class="key"><span class="swatch" style="background:#fff7e7;border:1px solid #c89b36"></span>指定記事に登場</span></div></div>
+<div class="table-wrap"><table id="dataTable" aria-label="十二支別の年間騰落率一覧"></table></div>
+<div class="note">＋は上昇、−は下落。勝率は上昇した年数 ÷ 集計対象年数。騰落率0.00%は上昇に含めません。</div>
+</section>
+<section class="card source">
+<h2>出典・集計方法</h2>
+<ul>
+<li>相場格言・1967年および2003年の出来事：<a target="_blank" rel="noopener" href="https://money-bu-jpx.com/news/article073867/">東証マネ部！（野村證券投資情報部）「干支縁起：干支別株価動向と未年相場」2026年12月21日</a>。記事に記載された587年の丁未の乱は株価指数の対象外です。</li>
+<li>日経平均年間騰落率：<a target="_blank" rel="noopener" href="https://www.macrotrends.net/2593/nikkei-225-index-historical-chart-data">Macrotrends：Nikkei 225 Index（Annual Returns）</a>。<a target="_blank" rel="noopener" href="https://indexes.nikkei.co.jp/nkave/archives/data?list=annually">日経平均プロフィル</a>と指定記事の値を照合。</li>
+<li>S&amp;P 500年間騰落率：<a target="_blank" rel="noopener" href="https://www.macrotrends.net/2324/sp-500-historical-chart-data">Macrotrends：S&amp;P 500 Historical Chart（Annual % Change）</a>。<a target="_blank" rel="noopener" href="https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-us-indices.pdf">S&amp;P DJIの指数算出資料</a>によると現行S&amp;P 500の開始は1957年。1950〜1956年は公表開始前の遡及系列を含みます。</li>
+<li>参考出来事：<a target="_blank" rel="noopener" href="https://indexes.nikkei.co.jp/atoz/know/history/">日経平均「日経指数の歩みと証券市場」</a>、<a target="_blank" rel="noopener" href="https://www.jpx.co.jp/corporate/learning/tour/arrows/nlsgeu000005y38f-att/zukan2023.pdf#page=19">日本取引所グループ「証券市場の歴史」</a>、<a target="_blank" rel="noopener" href="https://www.boj.or.jp/mopo/outline/ref_qqe.htm">日本銀行の金融政策資料</a>、<a target="_blank" rel="noopener" href="https://indexes.nikkei.co.jp/atoz/2026/01/202512.html">2025年12月の日経平均株価</a>など。記事に直接記載のない出来事は参考資料から補足しています。</li>
+</ul>
+<p>集計対象は1950〜2025年の共通する76暦年（2026年は日米の比較条件をそろえるため除外）。日経平均は円建て、S&amp;P 500は米ドル建て、いずれも配当を含まない価格指数の前年末比です。表示値は元データを小数第2位まで収録し、平均等を再計算しています。12年モデルは各干支の平均年間騰落率を複利接続した仮想指数であり、実際に連続した12年間の軌跡ではありません。</p>
+<p>干支と株価の因果関係が確認されているわけではありません。各干支の観測数は少なく、「天井」「尻下がり」「騒ぐ」などは年間騰落率だけでは検証できません。過去の実績は将来の成績を保証しません。</p>
+</section>
+</main>
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+<script>
+"use strict";
+const DATA={"2025":[26.18,16.39],"2024":[19.22,23.31],"2023":[28.24,24.23],"2022":[-9.37,-19.44],"2021":[4.91,26.89],"2020":[16.01,16.26],"2019":[18.2,28.88],"2018":[-12.08,-6.24],"2017":[19.1,19.42],"2016":[0.42,9.54],"2015":[9.07,-0.73],"2014":[7.12,11.39],"2013":[56.72,29.6],"2012":[22.94,13.41],"2011":[-17.34,0.0],"2010":[-3.01,12.78],"2009":[19.04,23.45],"2008":[-42.12,-38.49],"2007":[-11.13,3.53],"2006":[6.92,13.62],"2005":[40.24,3.0],"2004":[7.61,8.99],"2003":[24.45,26.38],"2002":[-18.63,-23.37],"2001":[-23.52,-13.04],"2000":[-27.19,-10.14],"1999":[36.79,19.53],"1998":[-9.28,26.67],"1997":[-21.19,31.01],"1996":[-2.55,20.26],"1995":[0.74,34.11],"1994":[13.24,-1.54],"1993":[2.91,7.06],"1992":[-26.36,4.46],"1991":[-3.63,26.31],"1990":[-38.72,-6.56],"1989":[29.04,27.25],"1988":[39.86,12.4],"1987":[14.58,2.03],"1986":[43.85,14.62],"1985":[13.35,26.33],"1984":[16.66,1.4],"1983":[23.42,17.27],"1982":[4.36,14.76],"1981":[8.76,-9.73],"1980":[7.51,25.77],"1979":[9.46,12.31],"1978":[23.35,1.06],"1977":[-2.51,-11.5],"1976":[14.94,19.15],"1975":[13.16,31.55],"1974":[-10.91,-29.72],"1973":[-17.3,-17.37],"1972":[91.91,15.63],"1971":[36.57,10.79],"1970":[-15.37,0.1],"1969":[38.19,-11.36],"1968":[32.38,7.66],"1967":[-11.61,20.09],"1966":[2.42,-13.09],"1965":[16.55,9.06],"1964":[-1.39,12.97],"1963":[-13.15,18.89],"1962":[-0.85,-11.81],"1961":[5.59,23.13],"1960":[55.07,-2.97],"1959":[31.66,8.48],"1958":[40.92,38.06],"1957":[-14.13,-14.31],"1956":[29.0,2.62],"1955":[19.55,26.4],"1954":[-5.78,45.02],"1953":[3.86,-6.62],"1952":[119.14,11.78],"1951":[62.95,16.46],"1950":[-7.28,21.78]};
+const Z=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const PROVERB=["子は繁盛","丑つまずき","寅千里を走り","卯は跳ねる","辰巳天井","辰巳天井","午尻下がり","未辛抱","申酉騒ぐ","申酉騒ぐ","戌笑い","亥固まる"];
+const TEN=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const SOURCE={
+ article:["東証マネ部！／野村證券","https://money-bu-jpx.com/news/article073867/"],
+ history:["日経平均・証券市場の歴史","https://indexes.nikkei.co.jp/atoz/know/history/"],
+ jpx:["JPX 証券市場の年表","https://www.jpx.co.jp/corporate/learning/tour/arrows/nlsgeu000005y38f-att/zukan2023.pdf#page=19"],
+ jpx2:["JPX 東証の沿革","https://www.jpx.co.jp/corporate/about-jpx/history/01-01.html"],
+ boj:["日本銀行 金融政策資料","https://www.boj.or.jp/mopo/outline/ref_qqe.htm"],
+ boj2:["日本銀行 非伝統的金融政策","https://www.boj.or.jp/mopo/outline/bpreview/ref.htm"],
+ fsa:["金融庁・日経平均の長期推移","https://www.fsa.go.jp/frtc/kenkyu/20110901.pdf#page=5"],
+ sp:["S&P DJI 指数の歴史","https://www.spglobal.com/spdji/en/research-insights/index-literacy/the-sp-500-and-the-dow/"],
+ r2025:["日経平均 2025年12月指数レポート","https://indexes.nikkei.co.jp/atoz/2026/01/202512.html"],
+ ref:["参考：株価推移と主な出来事","https://labo-ks.co.jp/wp-content/uploads/2025/05/%E5%B7%9D%E5%B4%8E%E6%94%AF%E9%83%A8next-generation%E7%A0%94%E4%BF%AE%E4%BC%9A%E3%80%90%E8%B3%87%E6%96%99%E3%80%91%EF%BC%882025.5.1%EF%BC%89.pdf#page=23"],
+ cabinet:["内閣府経済社会総合研究所・景気循環","https://www.esri.cao.go.jp/jp/esri/workshop/forum/220926/data/220926_siryo03.pdf#page=7"],
+ old:["龍谷大学 経済学論集・戦後の日経平均","https://opac.ryukoku.ac.jp/iwjs0005opc/bdyview.do?bodyid=BD00002100&elmid=Body&fname=KJ00004466045.pdf&loginflg=on&once=true#page=10"]
+};
+const EVENTS={
+ 1950:["朝鮮戦争・日経平均の公表開始","朝鮮戦争に伴う特需が戦後日本経済の転機に。東証が現在の日経平均の公表を始めた。","history"],
+ 1951:["朝鮮戦争の休戦交渉・信用取引","休戦交渉が始まり、日本では証券市場の信用取引制度が開始。","jpx2"],
+ 1952:["朝鮮特需後の株式活況","輸出景気などの追い風を受け、日本株の年間上昇率は収録期間中最大となった。","history"],
+ 1953:["スターリン・ショック","スターリンの死去をめぐる報道が日本株の急落を招いた。","history"],
+ 1954:["東証の特定銘柄制度","東証が特定銘柄制度を実施。","jpx2"],
+ 1955:["神武景気","1954年末から1957年半ばにかけての景気拡張期。高度経済成長の初期にあたる。","cabinet"],
+ 1956:["債券市場開設","東証で債券市場が開設された。","jpx2"],
+ 1957:["S&P 500の開始","現在の500銘柄を対象とするS&P 500が公表開始。","sp"],
+ 1961:["市場第二部開設","東京証券取引所が市場第二部を開設。","jpx2"],
+ 1962:["証券市場の低迷","岩戸景気後の調整局面で、日本の証券市場が低迷した。","history"],
+ 1964:["東京五輪・OECD加盟","日本がOECDに加盟。東京オリンピックが開かれた。","fsa"],
+ 1965:["昭和40年不況・証券不安","証券業界の経営危機を背景に、日銀による特別融資が行われた。","history"],
+ 1966:["国債発行・国債上場","戦後の国債発行が始まり、東証で戦後初の国債が上場。","jpx2"],
+ 1967:["人口1億人・3C・英ポンド切り下げ","日本の人口が1億人を超え、いざなぎ景気でカラーテレビ、クーラー、乗用車が普及。ツイッギー来日でミニスカートが話題に。金融引き締め、英ポンド切り下げによる不安が日本株の重荷となった。","article"],
+ 1968:["証券会社の免許制","証券会社が免許制に全面移行した。","jpx2"],
+ 1969:["TOPIX公表開始","東京証券取引所が東証株価指数の公表を開始。","jpx2"],
+ 1971:["ニクソン・ショック","米ドルと金の交換停止が発表され、為替と株式市場が大きく動いた。","history"],
+ 1972:["日本列島改造論","国内の開発・投資期待などを背景に日本株が大幅に上昇。","old"],
+ 1973:["第一次オイルショック","中東情勢を背景に原油価格が高騰、世界経済に大きな影響が及んだ。","old"],
+ 1974:["石油危機後の株安","第一次石油危機後の物価上昇と景気悪化が続く。","history"],
+ 1979:["第二次オイルショック","原油価格が再び急騰し、世界経済の不安材料となった。","old"],
+ 1982:["日経500の算出開始","当時の日経ダウ500種平均株価の公表が始まった。","history"],
+ 1984:["日米ドル委員会","日米ドル委員会報告書が公表された。","fsa"],
+ 1985:["プラザ合意","主要国がドル高是正で合意し、円高が進む契機となった。","old"],
+ 1987:["ブラックマンデー","米国発の世界的な株価急落。日本株にも大きく波及した。","history"],
+ 1988:["TOPIX先物市場","東証がTOPIX先物市場を開設。","jpx2"],
+ 1989:["バブル期最高値・ベルリンの壁崩壊","日経平均が年末に38,915.87円を記録。ベルリンの壁が崩壊した。","jpx"],
+ 1990:["バブル崩壊","日本株がバブル期の高値から大幅に下落した。","history"],
+ 1991:["バブル崩壊後の調整","日本株は弱含みで推移。バブル崩壊の影響が続いた。","history"],
+ 1992:["ポンド危機","欧州の通貨危機が起き、日本株も低迷した。","jpx"],
+ 1995:["円の対ドル高値","円相場が歴史的な高値を記録した。","history"],
+ 1997:["アジア通貨危機・金融機関破綻","アジア通貨危機、日本では北海道拓殖銀行や山一證券などが経営破綻した。","jpx"],
+ 1999:["ユーロ導入・東証電子化","ユーロの使用が始まり、東証は立会場を閉じてシステム売買へ移行。","jpx"],
+ 2000:["ITバブル崩壊","米国のIT関連株の調整が日本の株式市場にも波及した。","history"],
+ 2001:["米国同時多発テロ","国際情勢への不安が株式市場にも波及した。","history"],
+ 2003:["不良債権処理・日本株の底打ち","日本株は春まで下落したが、金融機関の不良債権処理の進展などを背景に上昇に転じ、年末には大幅高となった。","article"],
+ 2005:["日本株時価総額500兆円回復","東証一部の時価総額が約15年半ぶりに500兆円台に回復。","jpx"],
+ 2007:["米サブプライムローン問題","米国の低信用層向け住宅ローンをめぐる問題が拡大。","jpx"],
+ 2008:["リーマン・ショック","米大手金融機関の経営破綻から世界金融危機に発展。","jpx"],
+ 2009:["世界金融危機後の反発","日経平均がバブル崩壊後の安値を更新したのち、株式市場は回復した。","jpx"],
+ 2010:["東証の新売買システム","東証でarrowheadが稼働。","jpx"],
+ 2011:["歴史的な円高","対米ドルの円相場が歴史的高値を記録した。","jpx"],
+ 2013:["アベノミクス・量的質的金融緩和","日銀は量的・質的金融緩和を導入。日本取引所グループが発足した。","boj"],
+ 2014:["日銀の追加金融緩和","日銀が量的・質的金融緩和の拡大を決定。","boj"],
+ 2015:["チャイナ・ショック","中国株の急落が世界の株式市場に波及。","ref"],
+ 2016:["マイナス金利政策","日銀がマイナス金利付き量的・質的金融緩和を導入。","boj"],
+ 2018:["東証の売買単位統一","国内株の売買単位が100株に統一。","jpx"],
+ 2019:["消費税10%・JPX総合取引所化","消費税率の引き上げ、日本取引所グループの総合取引所化。","jpx"],
+ 2020:["新型コロナウイルス流行","感染症が世界的に拡大し、金融市場も大きく変動した。","jpx"],
+ 2021:["東京五輪・日経平均31年ぶり高値","東京オリンピック開催。日経平均が31年ぶりの高値を更新。","jpx"],
+ 2022:["ロシアのウクライナ侵攻・東証再編","国際情勢が緊迫。東証が3つの新市場区分に再編された。","jpx"],
+ 2023:["JPX発足10周年","日本取引所グループ発足から10年。","jpx"],
+ 2024:["日銀マイナス金利解除","日銀がマイナス金利政策を終了し、短期金利を中心とする枠組みに変更。","boj"],
+ 2025:["米国関税政策・生成AI関連株","前半は米関税政策への不透明感、後半は生成AI需要への期待が日本株を動かした。","r2025"]
+};
+const state={market:0,start:1950,end:2025,mode:"model",focusZ:7,selected:{kind:"z",i:7}};
+const NAME=["日経平均","米国 S&P 500"];
+const SHORT=["日経","S&P"];
+const COLOR=["#16698b","#7355a1"];
+const READING=["ね","うし","とら","う","たつ","み","うま","ひつじ","さる","とり","いぬ","い"];
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+const zIndex=y=>((y-2020)%12+12)%12;
+const sexagenary=y=>TEN[((y-4)%10+10)%10]+Z[zIndex(y)];
+const fmt=(v,d=1)=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d)+"%";
+const cls=v=>v>0?"pos":v<0?"neg":"flat";
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const years=()=>Array.from({length:state.end-state.start+1},(_,i)=>state.start+i);
+const markets=()=>state.market===2?[0,1]:[state.market];
+const primary=()=>markets()[0];
+const both=()=>state.market===2;
+const value=(y,m=primary())=>DATA[y]?.[m];
+function summarize(a){const up=a.filter(x=>x>0).length,down=a.filter(x=>x<0).length;return {avg:mean(a),up,down,flat:a.length-up-down,win:a.length?up/a.length*100:null,n:a.length}}
+const groups=(m=primary())=>Z.map((z,i)=>{const ys=years().filter(y=>zIndex(y)===i),a=ys.map(y=>value(y,m));return {i,z,ys,a,...summarize(a)}});
+const wins=g=>g.up+"勝 "+g.down+"敗"+(g.flat?" "+g.flat+"分":"");
+const pct=v=>v==null?"—":v.toFixed(1)+"%";
+const focusLabel=()=>Z[state.focusZ]+"年";
+const link=s=>SOURCE[s]?'<a href="'+SOURCE[s][1]+'" target="_blank" rel="noopener">'+esc(SOURCE[s][0])+'</a>':"";
+const eventHTML=y=>EVENTS[y]?'<div class="event"><strong>'+esc(EVENTS[y][0])+'</strong><div>'+esc(EVENTS[y][1])+'</div><small>出典：'+link(EVENTS[y][2])+'</small></div>':'<div class="event">この年の出来事は登録していません。</div>';
+const marketTag=(m,short=false)=>'<span class="market-tag market-'+m+'">'+esc(short?SHORT[m]:NAME[m])+'</span>';
+function selectYear(y){
+ const changed=state.focusZ!==zIndex(y);
+ state.focusZ=zIndex(y);state.selected={kind:"y",y};
+ if(changed)render();else renderDetail();
+}
+function selectZ(i){
+ const changed=state.focusZ!==i;
+ state.focusZ=i;state.selected={kind:"z",i};
+ if(changed)render();else renderDetail();
+}
+function renderDetail(){
+ const d=el("detail"),ms=markets();
+ if(state.selected.kind==="y"){
+  const y=state.selected.y,i=zIndex(y);
+  d.innerHTML='<div class="focus-head"><h3>'+y+'年（'+sexagenary(y)+'）｜'+PROVERB[i]+'</h3><button id="backToZ" type="button">'+Z[i]+'年の一覧に戻る</button></div><div class="detail-grid"><div><div class="sub">年間騰落率（配当なし）</div><div class="return-pair">'+[0,1].map(m=>'<span>'+marketTag(m)+'　<strong class="'+cls(value(y,m))+'">'+fmt(value(y,m),2)+'</strong></span>').join("")+'</div></div>'+eventHTML(y)+'</div>';
+  el("backToZ")?.addEventListener("click",()=>selectZ(i));
+ }else{
+  const i=state.focusZ,g=groups()[i],detailed=g.ys.filter(y=>EVENTS[y]);
+  const results=ms.map(m=>{const q=groups(m)[i];return '<span>'+(both()?marketTag(m)+'　':'')+'<strong class="'+cls(q.avg)+'">'+fmt(q.avg,2)+'</strong>　<span class="sub">'+wins(q)+'（'+q.n+'年）</span></span>'}).join("");
+  const chips=g.ys.map(y=>'<button class="year-chip '+(EVENTS[y]?.[2]==="article"?'article':'')+'" data-year="'+y+'">'+y+'年'+(both()?'<span class="chip-pair">'+ms.map(m=>marketTag(m,true)+' <b class="'+cls(value(y,m))+'">'+fmt(value(y,m),2)+'</b>').join("　")+'</span>':'　<span class="'+cls(value(y))+'">'+fmt(value(y),2)+'</span>')+'</button>').join("");
+  d.innerHTML='<h3>'+Z[i]+'年（'+READING[i]+'）｜'+PROVERB[i]+(i===7?'　<span style="color:#a56e16;font-size:12px">2027年：丁未</span>':'')+'</h3><div class="sub">平均年間騰落率</div><div class="return-pair">'+results+'</div><div class="year-list">'+chips+'</div>'+(detailed.length?'<div class="detail-grid">'+detailed.map(y=>'<div class="event-item"><div class="sub">'+y+'年・'+sexagenary(y)+'</div>'+eventHTML(y)+'</div>').join("")+'</div>':'<div class="sub">'+(g.n?'この期間の'+focusLabel()+'の出来事は登録していません。':'選択した集計期間には'+focusLabel()+'が含まれていません。')+'</div>');
+  d.querySelectorAll("[data-year]").forEach(b=>attach(b,()=>yearTip(+b.dataset.year),()=>selectYear(+b.dataset.year)));
+ }
+}
+function statHTML(){
+ const ms=markets(),yst=years(),all=ms.map(m=>summarize(yst.map(y=>value(y,m)))),foc=ms.map(m=>groups(m)[state.focusZ]);
+ const specs=[
+  {label:"全期間の平均年間騰落率",vals:all.map(g=>[fmt(g.avg,2),state.start+"〜"+state.end+"年・"+g.n+"年",cls(g.avg)])},
+  {label:"全期間の勝率",vals:all.map(g=>[pct(g.win),wins(g),""])},
+  {label:focusLabel()+"の平均年間騰落率",highlight:true,vals:foc.map(g=>[fmt(g.avg,2),PROVERB[state.focusZ],cls(g.avg)])},
+  {label:focusLabel()+"の勝率",highlight:true,vals:foc.map(g=>[pct(g.win),wins(g)+"・"+g.n+"年",""])}
+ ];
+ el("stats").innerHTML=specs.map(s=>'<div class="metric '+(s.highlight?'highlight':'')+'"><div class="label">'+s.label+'</div>'+s.vals.map((v,i)=>both()?'<div class="market-line">'+marketTag(ms[i],true)+'<b class="'+v[2]+'">'+v[0]+'</b><small>'+v[1]+'</small></div>':'<b class="'+v[2]+'">'+v[0]+'</b><small>'+v[1]+'</small>').join("")+'</div>').join("");
+}
+const tt=el("tooltip");
+function showTip(html,x,y){
+ tt.innerHTML=html;tt.classList.add("show");let w=tt.offsetWidth,h=tt.offsetHeight;
+ let left=Math.min(Math.max(8,x+16),window.innerWidth-w-8);
+ let top=y+15+h<=window.innerHeight?y+15:Math.max(8,y-h-15);
+ tt.style.left=left+"px";tt.style.top=top+"px";
+}
+function hideTip(){tt.classList.remove("show")}
+function yearTip(y){
+ const i=zIndex(y),e=EVENTS[y],ms=markets();
+ const returns=both()?ms.map(m=>'<div class="tt-mkt">'+esc(NAME[m])+'　<span class="tt-market-value">'+fmt(value(y,m),2)+'</span></div>').join(""):'<div class="tt-muted">'+esc(NAME[primary()])+' 年間騰落率</div><div class="tt-value">'+fmt(value(y),2)+'</div><div class="tt-muted">日経平均 '+fmt(value(y,0),2)+'　S&amp;P 500 '+fmt(value(y,1),2)+'</div>';
+ return '<div class="tt-head">'+y+'年（'+sexagenary(y)+'）｜'+PROVERB[i]+'</div>'+returns+'<div class="tt-text">'+(e?'<strong class="'+(e[2]==="article"?"flag":"")+'">'+esc(e[0])+'</strong><div>'+esc(e[1])+'</div><div class="tt-muted">出典：'+esc(SOURCE[e[2]][0])+'</div>':'<span class="tt-muted">この年の出来事は登録していません。</span>')+'</div>';
+}
+function zodiacTip(i,gs,modelValues){
+ const ms=markets(),g=gs[0][i],dual=both(),rowClass="tt-row"+(dual?" dual":"");
+ return '<div class="tt-head">'+Z[i]+'年｜'+PROVERB[i]+(i===7?' <span class="flag">2027年</span>':'')+'</div><div class="tt-muted">平均年間騰落率・'+g.ys.length+'年</div>'+ms.map((m,j)=>'<div class="tt-mkt">'+(dual?esc(NAME[m])+'　':'')+'<span class="tt-market-value">'+fmt(gs[j][i].avg,2)+'</span>'+(modelValues?.[j]!=null?'　<span class="tt-muted">指数 '+modelValues[j].toFixed(1)+'</span>':'')+'</div>').join("")+'<div class="tt-rows">'+(dual?'<div class="'+rowClass+' tt-heading"><span>年</span><span>日経</span><span>S&P</span><span>主な出来事</span></div>':'')+g.ys.map(y=>'<div class="'+rowClass+'"><span>'+y+'年</span>'+ms.map(m=>'<strong>'+fmt(value(y,m),1)+'</strong>').join("")+'<span class="tt-event '+(EVENTS[y]?.[2]==="article"?"flag":"")+'">'+esc(EVENTS[y]?.[0]||'—')+'</span></div>').join("")+'</div><div class="tt-muted">クリック・タップで詳細を表示</div>';
+}
+function attach(node,tip,activate){
+ node.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")showTip(tip(),e.clientX,e.clientY)});
+ node.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")showTip(tip(),e.clientX,e.clientY)});
+ node.addEventListener("pointerleave",hideTip);
+ node.addEventListener("focus",()=>{const r=node.getBoundingClientRect();showTip(tip(),r.left+r.width/2,r.top+r.height/2)});
+ node.addEventListener("blur",hideTip);
+ node.addEventListener("click",()=>{activate();hideTip()});
+ if(node.tagName.toLowerCase()!=="button")node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();hideTip()}});
+}
+window.addEventListener("scroll",hideTip,{passive:true});
+window.addEventListener("resize",hideTip);
+const NS="http://www.w3.org/2000/svg";const svg=el("chart");
+function S(tag,attrs={},txt){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!=null)n.textContent=txt;svg.append(n);return n}
+function L(x1,y1,x2,y2,attrs={}){return S("line",{x1,y1,x2,y2,stroke:"#dce5eb",...attrs})}
+function T(x,y,t,attrs={}){return S("text",{x,y,"text-anchor":"middle",...attrs},t)}
+function rect(x,y,w,h,attrs={}){return S("rect",{x,y,width:w,height:h,...attrs})}
+function niceRange(vals,bar){
+ const min=Math.min(...vals,bar?0:100),max=Math.max(...vals,bar?0:100);
+ let raw=(max-min||10)/5,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
+ let low=Math.floor(min/step)*step,high=Math.ceil(max/step)*step;if(high===low)high+=step;
+ return {low,high,step};
+}
+function axis(W,H,r,bar,left=65,right=22,top=24,bottom=302){
+ const py=v=>top+(r.high-v)/(r.high-r.low)*(bottom-top);
+ for(let v=r.low;v<=r.high+r.step*.001;v+=r.step){let y=py(v);L(left,y,W-right,y,{stroke:Math.abs(v)<1e-8?"#8498a5":"#e2eaef","stroke-width":Math.abs(v)<1e-8?1.3:1});T(left-10,y+4,Number(v.toFixed(2))+(bar?"%":""),{class:"axis","text-anchor":"end"})}
+ return py;
+}
+function chartLeg(){
+ const ms=markets(),model=state.mode==="model",legend=el("legend");
+ legend.innerHTML=ms.map(m=>'<span class="key"><span class="swatch '+(model?"line":"")+'" style="background:'+COLOR[m]+'"></span>'+esc(NAME[m])+(model?"（モデル指数）":both()?"":"・上昇")+'</span>').join("")+
+ (!model&&!both()?'<span class="key"><span class="swatch" style="background:#b84d4b"></span>下落</span>':'')+
+ (state.mode==="mean"?'<span class="key">破線：各指数の全期間平均</span>':'')+
+ '<span class="key"><span class="swatch" style="background:#fff5dd;border:1px solid #e0b95f"></span>選択中：'+focusLabel()+'</span>';
+}
+function cumulative(gs){let vals=[100];gs.forEach(g=>vals.push(g.avg==null||vals.at(-1)==null?null:vals.at(-1)*(1+g.avg/100)));return vals}
+function graphReturn(x,y,m,v,dy){
+ T(x,y, (both()?SHORT[m]+" ":"")+fmt(v,2),{class:both()?"val m"+m:"val "+(v>0?"up":v<0?"down":""),"font-size":both()?"12":"14",transform:dy?"translate(0 "+dy+")":""});
+}
+function renderChart(){
+ svg.replaceChildren();hideTip();chartLeg();
+ const ms=markets(),gs=ms.map(m=>groups(m)),W=1200,H=both()?422:397,LX=65,R=22,top=31,B=296;
+ const isAnnual=state.mode==="annual",focused=state.mode==="focused";svg.classList.toggle("annual",isAnnual);
+ el("chartSub").textContent=(both()?"日経平均・米国 S&P 500":NAME[primary()])+" ｜ "+state.start+"〜"+state.end+"年 ｜ 配当なし・"+(both()?"円／米ドル建て":primary()===0?"円建て":"米ドル建て");
+ if(isAnnual||focused){renderAnnual(focused);return;}
+ svg.style.width="";svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("width",W);svg.setAttribute("height",H);
+ const model=state.mode==="model";
+ el("chartTitle").textContent=model?"十二支の平均騰落率による12年株価モデル":"十二支別の平均年間騰落率";
+ el("chartFoot").textContent=model?"子の前年末＝100。各干支の平均年間騰落率を順番に複利接続。実際の連続した株価ではありません。ポイントにマウスを重ねると、各年の実績と主な出来事が表示されます。":"各干支の年間騰落率を算術平均したものです。破線は選択期間全体の平均。棒や干支ラベルにマウスを重ねると各年の実績・出来事が表示されます。";
+ const step=(W-LX-R)/(model?12.35:12),xs=Z.map((_,i)=>model?LX+step*(i+1):LX+step*(i+.5));
+ const vals=gs.map(cumulative),incomplete=model&&gs[0].some(g=>g.avg==null);
+ const data=model?(incomplete?[100]:vals.flat().filter(v=>v!=null)):gs.flat().map(g=>g.avg).filter(v=>v!=null);
+ const rr=niceRange(data,!model);
+ rect(xs[state.focusZ]-step*.48,top,step*.96,H-top-6,{fill:"#fff5dd",rx:5});
+ const py=axis(W,H,rr,!model,LX,R,top,B);
+ T(16,15,model?"指数":"騰落率",{class:"axis","text-anchor":"start"});
+ if(model){
+   T(LX,py(100)-10,"100",{class:"axis"});T(LX,B+21,"起点",{class:"axis"});
+   if(incomplete){T(W/2,150,"集計期間に十二支すべてが含まれていないため、12年モデルを算出できません。",{class:"val"});T(W/2,177,"12年以上を選択するか、「平均騰落率」「各年の実績」を表示してください。",{class:"axis"})}
+   else ms.forEach((m,j)=>{
+     const c=COLOR[m],series=vals[j],pts=series.map((v,i)=>[i===0?LX:xs[i-1],py(v)]);
+     if(!both())S("path",{d:"M"+pts.map(p=>p.join(" ")).join(" L")+" L"+pts.at(-1)[0]+" "+py(rr.low)+" L"+LX+" "+py(rr.low)+" Z",fill:c,opacity:.07});
+     S("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:c,"stroke-width":3.5,"stroke-linecap":"round","stroke-linejoin":"round"});
+     S("circle",{cx:LX,cy:py(100),r:3.7,fill:c});
+     Z.forEach((_,i)=>{const v=series[i+1],focused=i===state.focusZ;S("circle",{cx:xs[i],cy:py(v),r:focused?6:4.5,fill:c,stroke:focused?"#d6a044":"white","stroke-width":focused?2.8:1.5});
+       const close=both()&&Math.abs(py(vals[0][i+1])-py(vals[1][i+1]))<27;
+       const below=close&&j===(vals[0][i+1]>=vals[1][i+1]?1:0);
+       T(xs[i],py(v)+(below?18:-11),v.toFixed(1),{class:"val m"+m,"font-size":both()?12:14});
+     });
+   });
+ }else{
+   ms.forEach((m,j)=>{
+     const avg=mean(years().map(y=>value(y,m)));L(LX,py(avg),W-R,py(avg),{stroke:COLOR[m],"stroke-width":1.6,"stroke-dasharray":"5 4",opacity:.75});
+     if(!both())T(W-R-3,py(avg)-6,"全期間平均 "+fmt(avg,1),{class:"axis","text-anchor":"end"});
+     gs[j].forEach((g,i)=>{if(g.avg==null)return;const y=py(g.avg),zero=py(0),bw=step*(both()?.32:.64),x=xs[i]+(both()?(j===0?-.18:.18)*step:0);rect(x-bw/2,Math.min(y,zero),bw,Math.max(1,Math.abs(y-zero)),{rx:2,fill:both()?COLOR[m]:g.avg>=0?COLOR[m]:"#b84d4b"});if(!both())T(x,g.avg>=0?y-9:y+17,fmt(g.avg,1),{class:"val "+(g.avg>=0?"up":"down")})});
+   });
+ }
+ L(LX,B,W-R,B);
+ Z.forEach((z,i)=>{
+ const x=xs[i],gold=i===state.focusZ?" gold":"";
+ T(x,B+25,z,{class:"zodiac"+gold});T(x,B+44,PROVERB[i],{class:"saying"+gold});
+ ms.forEach((m,j)=>graphReturn(x,B+66,m,gs[j][i].avg,j*20));
+ T(x,B+(both()?104:83),gs[0][i].ys.length+"年",{class:"axis"});
+ const hit=rect(x-step*.48,top,step*.96,H-top-4,{class:"hit",tabindex:0,role:"button","aria-label":z+"年 "+PROVERB[i]+" "+ms.map((m,j)=>NAME[m]+" 平均 "+fmt(gs[j][i].avg,2)).join(" ")});
+ attach(hit,()=>zodiacTip(i,gs,model&&!incomplete?vals.map(a=>a[i+1]):null),()=>selectZ(i));
+ });
+}
+function renderAnnual(focused){
+ const ms=markets(),ys=focused?years().filter(y=>zIndex(y)===state.focusZ):years(),cell=both()?116:82,W=focused?1200:Math.max(1200,76+ys.length*cell+16),H=both()?428:405,left=66,right=16,top=30,B=300,step=(W-left-right)/Math.max(ys.length,1);
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("width",W);svg.setAttribute("height",H);svg.style.width=focused?"":W+"px";
+ el("chartTitle").textContent=focused?focusLabel()+"の年間騰落率｜"+PROVERB[state.focusZ]:"各年の実際の年間騰落率";
+ el("chartFoot").textContent=focused?"選択した干支に該当する年だけを表示しています。各棒に重ねると当時の出来事が表示されます。":"横スクロールで全期間を確認できます。表示を絞るには上の集計期間を変更してください。各棒に重ねると当時の出来事が表示されます。";
+ const rr=niceRange(ys.flatMap(y=>ms.map(m=>value(y,m))),true);
+ if(!focused)ys.forEach((y,i)=>{if(zIndex(y)===state.focusZ)rect(left+i*step,top,step,H-top-5,{fill:"#fff5dd",rx:3})});
+ const py=axis(W,H,rr,true,left,right,top,B),zero=py(0);T(left,15,"騰落率",{class:"axis","text-anchor":"start"});
+ if(!ys.length){T(W/2,155,"選択した期間には"+focusLabel()+"が含まれていません。",{class:"val"});return}
+ ys.forEach((y,i)=>{
+ const x=left+(i+.5)*step,idx=zIndex(y);
+ ms.forEach((m,j)=>{const v=value(y,m),yp=py(v),bw=Math.min(step*(both()?.31:.6),focused?65:Infinity),bx=x+(both()?(j===0?-1:1)*(bw/2+3):0);
+ rect(bx-bw/2,Math.min(yp,zero),bw,Math.max(1,Math.abs(yp-zero)),{rx:2,fill:both()?COLOR[m]:v<0?"#b84d4b":COLOR[m]});
+ if(!both()||focused)T(bx,v>=0?yp-8:yp+16,fmt(v,1),{class:both()?"val m"+m:"val "+(v<0?"down":"up"),"font-size":12});
+ });
+ if(EVENTS[y]?.[2]==="article")S("circle",{cx:x,cy:top+5,r:4,fill:"#c58d2a"});
+ T(x,B+22,String(y),{class:"axis","font-weight":"700"});T(x,B+44,sexagenary(y),{class:"zodiac"+(idx===state.focusZ?" gold":""),"font-size":"16"});T(x,B+63,PROVERB[idx],{class:"saying"+(idx===state.focusZ?" gold":"")});
+ ms.forEach((m,j)=>graphReturn(x,B+83,m,value(y,m),j*20));
+ const hit=rect(x-step*.48,top,step*.96,H-top-3,{class:"hit",tabindex:0,role:"button","aria-label":y+"年 "+sexagenary(y)+" "+ms.map(m=>NAME[m]+" "+fmt(value(y,m),2)).join(" ")});
+ attach(hit,()=>yearTip(y),()=>selectYear(y));
+ });
+}
+function renderTable(){
+ const ms=markets(),g=ms.map(m=>groups(m)),first=state.start-zIndex(state.start),last=state.end-zIndex(state.end);
+ const t=el("dataTable");
+ el("tableLegend").innerHTML=(both()?ms.map(m=>'<span class="key"><span class="swatch" style="background:'+COLOR[m]+'"></span>'+esc(NAME[m])+'</span>').join(""):'')+'<span class="key"><span class="swatch" style="background:#fff7e7;border:1px solid #c89b36"></span>指定記事に登場</span>';
+ let html='<thead><tr><th>子年起点</th>'+Z.map((z,i)=>'<th class="'+(i===state.focusZ?'goldcol':'')+'"><span class="z">'+z+'</span><span class="proverb">'+PROVERB[i]+'</span></th>').join("")+'</tr></thead><tbody>';
+ for(let base=first;base<=last;base+=12){html+='<tr><th class="rowyear" scope="row">'+base+'〜<br>'+(base+11)+'</th>';
+ for(let i=0;i<12;i++){const yr=base+i,focus=i===state.focusZ;if(yr<state.start||yr>state.end){html+='<td class="empty'+(focus?' focus-z':'')+'">—</td>';continue}
+ const v=value(yr),art=EVENTS[yr]?.[2]==="article",vals=both()?ms.map(m=>'<div class="cell-market">'+marketTag(m,true)+'<b class="'+cls(value(yr,m))+'">'+fmt(value(yr,m),2)+'</b></div>').join(""):'<b class="'+cls(v)+'">'+fmt(v,2)+'</b>';
+ html+='<td'+(focus?' class="focus-z"':'')+'><button class="cell '+(!both()?(v<0?'negative':v===0?'zero':''):'')+(art?' article':'')+(focus?' focus-z':'')+'" data-year="'+yr+'" aria-label="'+yr+'年 '+sexagenary(yr)+' '+ms.map(m=>NAME[m]+" "+fmt(value(yr,m),2)).join(" ")+'"><span>'+yr+'年'+(art?' ◆':EVENTS[yr]?' ・':'')+'</span>'+vals+'</button></td>'}html+='</tr>'}
+ html+='<tr class="summary"><th>平均</th>'+Z.map((_,i)=>'<td class="'+(i===state.focusZ?'goldcol':'')+'">'+ms.map((m,j)=>both()?'<span class="dual-num">'+marketTag(m,true)+' <span class="'+cls(g[j][i].avg)+'">'+fmt(g[j][i].avg,2)+'</span></span>':'<span class="'+cls(g[j][i].avg)+'">'+fmt(g[j][i].avg,2)+'</span>').join("")+'</td>').join("")+'</tr><tr class="wins"><th>上昇割合</th>'+Z.map((_,i)=>'<td class="'+(i===state.focusZ?'goldcol':'')+'">'+ms.map((m,j)=>both()?'<span class="dual-num">'+marketTag(m,true)+' '+pct(g[j][i].win)+'<br>'+g[j][i].up+' / '+g[j][i].n+'年</span>':pct(g[j][i].win)+'<br>'+g[j][i].up+' / '+g[j][i].n+'年').join("")+'</td>').join("")+'</tr></tbody>';
+ t.innerHTML=html;t.querySelectorAll("[data-year]").forEach(b=>attach(b,()=>yearTip(+b.dataset.year),()=>selectYear(+b.dataset.year)));
+}
+function render(){
+ document.documentElement.style.setProperty("--accent",both()?"#17384b":COLOR[primary()]);
+ if(state.selected.kind==="y"&&(state.selected.y<state.start||state.selected.y>state.end))state.selected={kind:"z",i:state.focusZ};
+ el("markets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.market)===state.market));
+ el("modes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===state.mode));
+ el("start").value=state.start;el("end").value=state.end;el("focusZ").value=String(state.focusZ);
+ statHTML();renderChart();renderDetail();renderTable();
+}
+for(let y=1950;y<=2025;y++){for(const id of ["start","end"]){let o=document.createElement("option");o.value=y;o.textContent=y+"年";el(id).append(o)}}
+Z.forEach((z,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=z+"（"+READING[i]+"）";el("focusZ").append(o)});
+el("focusZ").addEventListener("change",e=>selectZ(+e.target.value));
+el("markets").addEventListener("click",e=>{const b=e.target.closest("button[data-market]");if(b){state.market=+b.dataset.market;render()}});
+el("modes").addEventListener("click",e=>{const b=e.target.closest("button[data-mode]");if(b){state.mode=b.dataset.mode;el("plotWrap").scrollLeft=0;render()}});
+el("start").addEventListener("change",e=>{state.start=+e.target.value;if(state.start>state.end)state.end=state.start;render()});
+el("end").addEventListener("change",e=>{state.end=+e.target.value;if(state.end<state.start)state.start=state.end;render()});
+el("reset").addEventListener("click",()=>{state.start=1950;state.end=2025;render()});
+render();
+</script>
+</body>
+</html>
